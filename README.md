@@ -1,65 +1,60 @@
 # PhotoPortfolio
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.4.
+## Description
 
-## Development server
+Project created as final assignment for FE Academy course.
 
-To start a local development server, run:
+The app is a photo portfolio that dynamically loads images (metadata, previews and full-size photos) and lets the user browse them in a tile gallery, filter them by tags and open details in a dialog.
 
-```bash
-ng serve
-```
+The hosted version uses the [picsum.photos](https://picsum.photos) API to mock images. A production setup would be integrated with images hosted on AWS S3, with metadata stored in DynamoDB.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### How mocking works
 
-## Code scaffolding
+- The API contract is defined in `api/openapi.yaml` (`GET /images/metadata`).
+- [Orval](https://orval.dev) generates types, Angular services and [MSW](https://mswjs.io) handlers from it into `src/app/api/generated` (git-ignored, regenerated before start/build/test/lint).
+- MSW intercepts HTTP requests in the browser through a **Service Worker** (`public/mockServiceWorker.js`), so the Angular app talks to `/api` as if a real backend existed.
+- Handlers live in `src/mocks` (`handlers.ts`, `images.data.ts` with 50 generated entries and thumbhashes). Image URLs point to picsum.photos.
+- Mocking is enabled via `useMocks` in `src/environments/environment.ts` (see `src/mocks/enable-mocking.ts`). Production builds swap in `enable-mocking.prod.ts`, so MSW is not bundled; the GitHub Pages build uses its own configuration.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Link to app
 
-```bash
-ng generate component component-name
-```
+https://radek113.github.io/FE-Academy/
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## How to run locally
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Requirements: Node.js 24 and npm 11.
 
 ```bash
-ng build
+npm install
+npm start        # dev server with MSW mocks, http://localhost:4200/
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Other commands:
 
 ```bash
-ng test
+npm run build         # production build
+npm test              # unit tests (Vitest)
+npm run lint          # ESLint (angular-eslint)
+npm run format:check  # Prettier check
+npm run api:generate  # regenerate API client and mocks from openapi.yaml
 ```
 
-## Running end-to-end tests
+## Used technologies
 
-For end-to-end (e2e) testing, run:
+- Angular 22 (standalone components, signals), TypeScript, RxJS
+- Angular Material + CDK (components, dialog)
+- Tailwind CSS 4 and SCSS
+- Transloco (i18n: English / Polish, scoped translations)
+- OpenAPI + Orval (generated API client and types)
+- MSW (Mock Service Worker) with `@faker-js/faker` for mocked API
+- ThumbHash (blurred image placeholders while loading)
+- Vitest + jsdom (unit tests)
+- ESLint (angular-eslint, typescript-eslint), Prettier, Husky + lint-staged
+- GitHub Actions + GitHub Pages (deployment)
 
-```bash
-ng e2e
-```
+## Information used from course
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-## API contract and mocks
-
-- The API is defined in `api/openapi.yaml` (`GET /photos/preview`, `GET /photos/{id}/content`).
-- `npm run api:generate` (Orval) regenerates types, Angular services and MSW handlers in `src/app/api/generated` (git-ignored, regenerated automatically before start/build/test/lint).
-- `npm start` runs with MSW mocks (`src/mocks`, `useMocks` in `src/environments/environment.ts`). Production builds swap in `src/environments/environment.prod.ts` and exclude MSW.
+- **CSS** – SCSS component styles, Tailwind, light/dark theme
+- **Linters, unit tests and good practices** – ESLint, Prettier, Husky pre-commit hooks, Vitest specs next to components and services
+- **API communication** – `HttpClient`, base URL interceptor, OpenAPI-generated services, service-worker based mocking
+- **Using components** – reusable standalone components (header, footer, photo tile, filter, dialog, empty state) built on Angular Material
